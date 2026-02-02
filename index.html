@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine?</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* “perfect green” */
+      --g1:#2fbf71;
+      --g2:#28a866;
+
+      --paper:#f6f0e0;
+      --ink:#0b1b12;
+
+      --yes:#ff4fa3;
+      --no:#e7e2d5;
+
+      --border: 4px solid rgba(0,0,0,.82);
+      --shadow: 10px 10px 0 rgba(0,0,0,.20);
+      --shadow2: 6px 6px 0 rgba(0,0,0,.18);
+    }
+
+    *{ box-sizing:border-box; }
+    html, body { height:100%; }
+
+    body{
+      margin:0;
+      font-family:"Press Start 2P", ui-monospace, Menlo, Consolas, monospace;
+      background: linear-gradient(135deg, var(--g1), var(--g2));
+      color: var(--ink);
+      overflow:hidden;
+    }
+
+    /* Retro indie background decorations */
+    .bg{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index:0;
+    }
+
+    /* subtle pixel grid */
+    .bg::before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        linear-gradient(rgba(0,0,0,.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,.10) 1px, transparent 1px);
+      background-size: 26px 26px;
+      opacity:.12;
+      mix-blend-mode: multiply;
+    }
+
+    /* scanlines */
+    .bg::after{
+      content:"";
+      position:absolute; inset:0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0,0,0,.08),
+        rgba(0,0,0,.08) 1px,
+        rgba(255,255,255,0) 4px,
+        rgba(255,255,255,0) 7px
+      );
+      opacity:.33;
+      mix-blend-mode: overlay;
+    }
+
+    /* floating pixel sparkles */
+    .spark{
+      position:absolute;
+      width:8px; height:8px;
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 0 0 2px rgba(0,0,0,.18);
+      opacity:.55;
+      animation: drift 10s linear infinite;
+    }
+    @keyframes drift{
+      from{ transform: translateY(120vh) rotate(0deg); }
+      to{ transform: translateY(-25vh) rotate(180deg); }
+    }
+
+    .view{
+      position:relative;
+      z-index:1;
+      height:100%;
+      width:100%;
+      display:none;
+    }
+    .view.active{ display:flex; }
+
+    /* START SCREEN: only question + buttons */
+    #start{
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+    }
+
+    .startBox{
+      text-align:center;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:26px;
+      transform: translateY(-8px);
+    }
+
+    .question{
+      margin:0;
+      font-size: clamp(18px, 3vw, 30px);
+      line-height:1.35;
+      letter-spacing:.4px;
+      color: rgba(0,0,0,.88);
+      text-shadow: 2px 2px 0 rgba(255,255,255,.22);
+    }
+
+    .buttons{
+      position:relative;
+      display:flex;
+      gap:26px;
+      justify-content:center;
+      align-items:center;
+      --yesScale: 1;
+    }
+
+    .btn{
+      border: var(--border);
+      border-radius: 14px;
+      padding: 16px 22px;
+      cursor:pointer;
+      font-family: inherit;
+      letter-spacing:.4px;
+      box-shadow: var(--shadow2);
+      user-select:none;
+      background: var(--paper);
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    .btn:active{ transform: translateY(2px); }
+
+    /* YES grows OVER NO */
+    #yes{
+      background: var(--yes);
+      color:white;
+      transform: scale(var(--yesScale));
+      transform-origin: center;
+      position:relative;
+      z-index: 10;
+      box-shadow: 0 16px 0 rgba(0,0,0,.18);
+    }
+
+    #no{
+      background: var(--no);
+      color: rgba(0,0,0,.85);
+      position:relative;
+      z-index: 1;
+    }
+
+    /* YES VIEW */
+    #yesView{
+      align-items:center;
+      justify-content:center;
+      padding: 28px 18px;
+    }
+
+    .card{
+      width: min(980px, 100%);
+      background: rgba(246,240,224,.92);
+      border: var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      display:grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 850px){
+      .card{ grid-template-columns: 1fr; }
+    }
+
+    .photoWrap{
+      border: 4px solid rgba(0,0,0,.85);
+      border-radius: 14px;
+      overflow:hidden;
+      background: rgba(0,0,0,.08);
+      box-shadow: var(--shadow2);
+    }
+    .photoWrap img{
+      width:100%;
+      height:auto;
+      display:block;
+    }
+
+    .textWrap{
+      border: 4px solid rgba(0,0,0,.85);
+      border-radius: 14px;
+      padding: 16px 16px 14px;
+      background: rgba(255,255,255,.35);
+      box-shadow: var(--shadow2);
+    }
+
+    .headline{
+      margin:0 0 12px;
+      font-size: 14px;
+      line-height:1.5;
+    }
+
+    .msg{
+      margin:0;
+      font-size: 10px;
+      line-height: 1.85;
+      white-space: pre-wrap;
+    }
+
+    .backRow{
+      margin-top: 14px;
+      display:flex;
+      justify-content:flex-end;
+    }
+
+    .backBtn{
+      border: 3px solid rgba(0,0,0,.82);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.35);
+      font-family: inherit;
+      font-size: 9px;
+      cursor:pointer;
+      box-shadow: var(--shadow2);
+    }
+
+    /* hearts */
+    .heart{
+      position:fixed;
+      bottom:-30px;
+      font-size:18px;
+      animation: floatUp linear forwards;
+      pointer-events:none;
+      z-index: 2;
+      text-shadow: 0 10px 20px rgba(0,0,0,.25);
+    }
+    @keyframes floatUp{
+      to{
+        transform: translateY(-115vh) translateX(var(--dx, 0px)) rotate(10deg);
+        opacity:0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg" id="bg"></div>
+
+  <!-- START -->
+  <section class="view active" id="start">
+    <div class="startBox">
+      <h1 class="question">Will you be my Valentine?</h1>
+
+      <div class="buttons" id="buttons">
+        <button class="btn" id="yes">YES</button>
+        <button class="btn" id="no">NO</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- YES SCREEN -->
+  <section class="view" id="yesView">
+    <div class="card">
+      <div class="photoWrap">
+        <img src="us.png" alt="Us">
+      </div>
+
+      <div class="textWrap">
+        <h2 class="headline">Happy Valentine’s Day 💗</h2>
+
+        <p class="msg">
+Happy valentine's day pretty girl!!!
+I am madly in love with you and the way we are together. I am so lucky to have such a sweet caring girl in my life and I really wish we were together to cuddle, kiss and nap all day.
+You mean the world to me and I can't wait to spend the rest of my life with you. Thank you for giving me the opportunity to love and be loved by someone with such a loving soul.
+I can't wait to marry you, can't wait to kiss and hug you tight, make up for all of the days and times we weren't together.
+I want us to grow old, heal together and build our dream life.
+I'll keep counting days until I finally get to kiss the love of my life💗
+        </p>
+
+        <div class="backRow">
+          <button class="backBtn" id="back">Back</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // create random background sparkles
+    const bg = document.getElementById("bg");
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement("div");
+      s.className = "spark";
+      s.style.left = (Math.random() * 100).toFixed(2) + "vw";
+      s.style.top = (Math.random() * 100).toFixed(2) + "vh";
+      s.style.animationDuration = (7 + Math.random() * 10).toFixed(2) + "s";
+      s.style.opacity = (0.25 + Math.random() * 0.45).toFixed(2);
+      s.style.transform = `translateY(${(Math.random()*80).toFixed(0)}vh)`;
+      bg.appendChild(s);
+    }
+
+    const start = document.getElementById("start");
+    const yesView = document.getElementById("yesView");
+    const buttons = document.getElementById("buttons");
+    const yesBtn = document.getElementById("yes");
+    const noBtn = document.getElementById("no");
+    const backBtn = document.getElementById("back");
+
+    // YES grows over NO
+    let yesScale = 1;
+    let noClicks = 0;
+
+    function setYesScale(v){
+      yesScale = v;
+      buttons.style.setProperty("--yesScale", yesScale.toFixed(3));
+    }
+
+    function spawnHearts(n=10){
+      for(let i=0;i<n;i++){
+        const h = document.createElement("div");
+        h.className = "heart";
+        h.textContent = Math.random() > 0.5 ? "💖" : "💘";
+        h.style.left = (Math.random() * 100).toFixed(2) + "vw";
+        h.style.fontSize = (14 + Math.random() * 22).toFixed(0) + "px";
+        h.style.opacity = (0.7 + Math.random() * 0.25).toFixed(2);
+        h.style.setProperty("--dx", (Math.random()*140 - 70).toFixed(0) + "px");
+        const dur = (3 + Math.random() * 3).toFixed(2);
+        h.style.animationDuration = dur + "s";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), Number(dur) * 1000);
+      }
+    }
+
+    noBtn.addEventListener("click", () => {
+      noClicks++;
+      setYesScale(yesScale + 0.28);
+
+      // NO gets weaker
+      noBtn.style.opacity = String(Math.max(1 - noClicks * 0.10, 0.20));
+      noBtn.style.transform = `translateY(${Math.min(noClicks * 2, 16)}px)`;
+
+      if (yesScale >= 2.4) spawnHearts(6);
+      if (yesScale >= 3.2) {
+        noBtn.disabled = true;
+        noBtn.textContent = "NOPE";
+        spawnHearts(14);
+      }
+    });
+
+    yesBtn.addEventListener("click", () => {
+      start.classList.remove("active");
+      yesView.classList.add("active");
+      spawnHearts(18);
+    });
+
+    backBtn.addEventListener("click", () => {
+      yesView.classList.remove("active");
+      start.classList.add("active");
+      spawnHearts(6);
+    });
+  </script>
+</body>
+</html>
